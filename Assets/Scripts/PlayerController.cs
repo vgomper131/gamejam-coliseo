@@ -12,9 +12,12 @@ public class PlayerController : MonoBehaviour
     public enum PlayerState { Normal, Jumping, Attack, Cover };
     [SerializeField] public PlayerState playerState;
     [SerializeField] private LayerMask mask;
+    [SerializeField] private LayerMask wall;
     private const float jumpDelay = 0.1f;
     [SerializeField] private float counter;
     [SerializeField] private Vector2 velocity;
+    [SerializeField] private Transform wallLeft;
+    [SerializeField] private Transform wallRight;
 
     void Awake()
     {
@@ -22,10 +25,17 @@ public class PlayerController : MonoBehaviour
         rb2D = GetComponent<Rigidbody2D>();
     }
 
+    void Start()
+    {
+        wallDetectOffset = 1.51f;
+    }
+
     // Update is called once per frame
     void Update()
     {
         isGrounded = IsGrounded();
+
+        float velocityX = Input.GetAxisRaw("Horizontal") * moveSpeed;
 
         switch (playerState)
         {
@@ -39,7 +49,7 @@ public class PlayerController : MonoBehaviour
                     }
                     else
                     {
-                        velocity = new(moveSpeed * Input.GetAxisRaw("Horizontal"), rb2D.velocity.y);
+                        velocity = new(velocityX, rb2D.velocity.y);
                     }
                 }
                 else
@@ -59,7 +69,7 @@ public class PlayerController : MonoBehaviour
                 else
                 {
                     counter += Time.deltaTime;
-                    velocity = new(moveSpeed * Input.GetAxisRaw("Horizontal"), rb2D.velocity.y);
+                    velocity = new(velocityX, rb2D.velocity.y);
                 }
             break;
             case PlayerState.Attack:
@@ -67,11 +77,38 @@ public class PlayerController : MonoBehaviour
             case PlayerState.Cover:
             break;
         }
+
+        // Evitar que se quede pegado en las paredes al moverse contra ellas.
+        if ((WallSide() == -1 && rb2D.velocity.x < 0) || (WallSide() == 1 && rb2D.velocity.x > 0))
+        {
+            velocity = new(0, velocity.y);
+        }
+
+        Debug.Log(WallSide());
+        rb2D.velocity = velocity;
     }
 
-    void FixedUpdate()
+    [SerializeField] float wallDetectOffset;
+
+    void OnDrawGizmos()
     {
-        rb2D.velocity = velocity;
+        if (Application.isPlaying == false) return;
+        Gizmos.color = Color.red;
+        Ray rayL = new(transform.position - Vector3.right * wallDetectOffset, Vector3.up);
+        Ray rayR = new(transform.position + Vector3.right * wallDetectOffset, Vector3.up);
+        Gizmos.DrawRay(rayL);
+        Gizmos.DrawRay(rayR);
+    }
+
+    /// <summary>
+    /// Detectar paredes.
+    /// </summary>
+    /// <returns>-1 = pared izquierda, 1 = pared derecha, 0 = nada</returns>
+    int WallSide()
+    {
+        if (transform.position.x - wallDetectOffset < wallLeft.position.x) return -1;
+        if (transform.position.x + wallDetectOffset > wallRight.position.x) return 1;
+        return 0;
     }
 
     /// <summary>
@@ -79,6 +116,6 @@ public class PlayerController : MonoBehaviour
     /// </summary>
     /// <returns>Physics2D.OverlapCircle(transform.position, capsuleCollider.size.x)</returns>
     bool IsGrounded(){
-        return Physics2D.OverlapCircle(transform.position + Vector3.up * capsuleCollider.size.x, capsuleCollider.size.x + 0.05f, mask);
+        return Physics2D.OverlapCircle(transform.position - Vector3.up * 0.1f, capsuleCollider.size.x * 0.5f, mask);
     }
 }
