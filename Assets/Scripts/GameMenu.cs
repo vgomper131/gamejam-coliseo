@@ -1,16 +1,24 @@
 using System.Collections;
 using System.Collections.Generic;
+using Microsoft.Unity.VisualStudio.Editor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class GameMenu : MonoBehaviour
 {
     [SerializeField] GameObject pauseMenu, settingsMenu;
-    bool music;
-    bool sounds;
+    [SerializeField] GameObject ambientSoundCheck, musicCheck;
+    [SerializeField] bool music, ambientSound;
+    [SerializeField] AudioSource ambientAudioSource;
 
     void Awake()
     {
+    }
+
+    void Start()
+    {
+        music = true;
+        ambientSound = true;
     }
 
     void Update()
@@ -27,6 +35,72 @@ public class GameMenu : MonoBehaviour
             }
         }
     }
+
+    /// <summary>
+    /// Activar / desactivar la musica.
+    /// </summary>
+    public void ToggleMusic()
+    {
+        if (musicCheck.activeInHierarchy)
+        {
+            musicCheck.SetActive(false);
+            MusicOff();
+        }
+        else
+        {
+            musicCheck.SetActive(true);
+            MusicOn();
+        }
+    }
+
+    /// <summary>
+    /// Activar / desactivar efectos de sonido.
+    /// </summary>
+    public void ToggleAmbientSound()
+    {
+        if (ambientSoundCheck.activeInHierarchy)
+        {
+            ambientSoundCheck.SetActive(false);
+            AmbientSoundOff();
+        }
+        else
+        {
+            ambientSoundCheck.SetActive(true);
+            AmbientSoundOn();
+        }
+    }
+    
+    /// <summary>
+    /// Poner la musica.
+    /// </summary>
+    public void MusicOn()
+    {
+        music = true;
+    }
+    /// <summary>
+    /// Quitar la musica.
+    /// </summary>
+    public void MusicOff()
+    {
+        music = false;
+    }
+    /// <summary>
+    /// Activar el sonido ambiente.
+    /// </summary>
+    public void AmbientSoundOn()
+    {
+        ambientSound = true;
+        ambientAudioSource.mute = false;
+    }
+    /// <summary>
+    /// Desctivar el sonido ambiente.
+    /// </summary>
+    public void AmbientSoundOff()
+    {
+        ambientSound = false;
+        ambientAudioSource.mute = true;
+    }
+
 
     /// <summary>
     /// Pausar juego y mostrar el menu de pausa.
@@ -59,6 +133,7 @@ public class GameMenu : MonoBehaviour
     /// </summary>
     public void LoadSettings()
     {
+        pauseMenu.SetActive(false);
         settingsMenu.SetActive(true);
     }
 
