@@ -27,7 +27,7 @@ public class PlayerController : MonoBehaviour
 
     void Start()
     {
-        wallDetectOffset = 1.51f;
+        //wallDetectOffset = 1.51f;
     }
 
     // Update is called once per frame
@@ -78,18 +78,20 @@ public class PlayerController : MonoBehaviour
             break;
         }
 
+        /*
         // Evitar que se quede pegado en las paredes al moverse contra ellas.
         if ((WallSide() == -1 && rb2D.velocity.x < 0) || (WallSide() == 1 && rb2D.velocity.x > 0))
         {
             velocity = new(0, velocity.y);
         }
-
         Debug.Log(WallSide());
+        */
+
         rb2D.velocity = velocity;
     }
 
+    /*
     [SerializeField] float wallDetectOffset;
-
     void OnDrawGizmos()
     {
         if (Application.isPlaying == false) return;
@@ -109,7 +111,7 @@ public class PlayerController : MonoBehaviour
         if (transform.position.x - wallDetectOffset < wallLeft.position.x) return -1;
         if (transform.position.x + wallDetectOffset > wallRight.position.x) return 1;
         return 0;
-    }
+    }*/
 
     /// <summary>
     /// Si esta tocando el suelo.
