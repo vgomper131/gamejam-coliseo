@@ -1,0 +1,8 @@
+﻿Attack_1: 0,2 seg
+Attack_2: 0 seg
+Attack_3: 0 seg
+Attack_4: 0 seg
+Attack_5: 0,2 seg
+Attack_6: 0,1 seg
+Attack_7: 0 seg
+Attack_8: 0,1 seg

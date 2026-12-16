@@ -1,0 +1,4 @@
+﻿Walk_1: 0,2 seg
+Walk_2: 0,1 seg
+Walk_3: 0,1 seg
+Walk_4: 0 seg
