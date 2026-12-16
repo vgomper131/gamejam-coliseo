@@ -8,18 +8,8 @@ public class GameMenu : MonoBehaviour
 {
     [SerializeField] GameObject pauseMenu, settingsMenu;
     [SerializeField] GameObject ambientSoundCheck, musicCheck;
-    [SerializeField] bool music, ambientSound;
     [SerializeField] AudioSource ambientAudioSource;
-
-    void Awake()
-    {
-    }
-
-    void Start()
-    {
-        music = true;
-        ambientSound = true;
-    }
+    [SerializeField] AudioSource musicAudioSource;
 
     void Update()
     {
@@ -75,21 +65,20 @@ public class GameMenu : MonoBehaviour
     /// </summary>
     public void MusicOn()
     {
-        music = true;
+        musicAudioSource.mute = false;
     }
     /// <summary>
     /// Quitar la musica.
     /// </summary>
     public void MusicOff()
     {
-        music = false;
+        musicAudioSource.mute = true;
     }
     /// <summary>
     /// Activar el sonido ambiente.
     /// </summary>
     public void AmbientSoundOn()
     {
-        ambientSound = true;
         ambientAudioSource.mute = false;
     }
     /// <summary>
@@ -97,7 +86,6 @@ public class GameMenu : MonoBehaviour
     /// </summary>
     public void AmbientSoundOff()
     {
-        ambientSound = false;
         ambientAudioSource.mute = true;
     }
 

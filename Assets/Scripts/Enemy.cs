@@ -48,6 +48,7 @@ public class Enemy : MonoBehaviour
                 else
                 {
                     count += Time.deltaTime;          
+                    rb2D.velocity = new(0, rb2D.velocity.y);
                 }
             break;
             case EnemyState.Walk:
@@ -70,7 +71,7 @@ public class Enemy : MonoBehaviour
                 if (stateInfo.normalizedTime >= 1)
                 {
                     enemyState = EnemyState.Idle;
-                    rb2D.velocity = Vector2.zero;
+                    rb2D.velocity = new(0, rb2D.velocity.y);
                     animator.SetBool("Walking", false);
                     animator.PlayInFixedTime("Idle", 0, 0f);
                 }

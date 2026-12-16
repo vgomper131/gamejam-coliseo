@@ -33,7 +33,7 @@ public class MainCamera : MonoBehaviour
         
         cameraDirection = transform.position.x >= lastX ? 1 : -1;
 
-        Debug.Log("LastX: " + lastX + ", X: " + transform.position.x);
+        //Debug.Log("LastX: " + lastX + ", X: " + transform.position.x);
     }
     void LateUpdate()
     {
