@@ -2,16 +2,32 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum EnemyState { Idle, Walk, Damage, Attack }
+
 [RequireComponent(typeof(Rigidbody2D))]
 public class Enemy : MonoBehaviour
 {
+    private static readonly int DamageHash = Animator.StringToHash("Damage");
+    private static readonly int IdleHash = Animator.StringToHash("Idle");
+    private static readonly int WalkHash = Animator.StringToHash("Walk");
+    private static readonly int AttackHash = Animator.StringToHash("Attack");
+
     [SerializeField] Rigidbody2D rb2D;
+    [SerializeField] CircleCollider2D attackArea;
     [SerializeField] Animator animator;
-    public enum EnemyState { Idle, Walk, Damage }
+    
     [SerializeField] EnemyState enemyState;
-    private float count;
+    [SerializeField] EnemyState [] script = 
+    { 
+        EnemyState.Walk, 
+        EnemyState.Attack
+    };
+    [SerializeField] int scriptIndex;
+    [SerializeField] private float count;
+
     [SerializeField] private int idleTime = 2;
-    [SerializeField] private int walkTime = 4;
+    [SerializeField] private int walkTime = 3;
+    [SerializeField] private int attackTime = 1;
 
     [SerializeField] private int direction = -1;
     [SerializeField] private float walkSpeed = 3f;
@@ -20,21 +36,20 @@ public class Enemy : MonoBehaviour
     {
         rb2D = GetComponent<Rigidbody2D>();
         animator = GetComponentInChildren<Animator>();
+        attackArea = GetComponentInChildren<CircleCollider2D>();
     }
 
-    // Start is called before the first frame update
     void Start()
     {
         enemyState = EnemyState.Idle;
-    }
+    }    
 
-    // Update is called once per frame
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.R) && enemyState != EnemyState.Damage)
         {
             enemyState = EnemyState.Damage;
-            animator.PlayInFixedTime("Damage", 0, 0f);
+            animator.PlayInFixedTime(DamageHash, 0, 0f);
         }
         switch (enemyState)
         {
@@ -42,8 +57,7 @@ public class Enemy : MonoBehaviour
                 if (count > idleTime)
                 {
                     count = 0;
-                    enemyState = EnemyState.Walk;
-                    animator.SetBool("Walking", true);
+                    DoNextAction();
                 }
                 else
                 {
@@ -55,10 +69,9 @@ public class Enemy : MonoBehaviour
                 if (count > walkTime)
                 {
                     count = 0;
-                    enemyState = EnemyState.Idle;
                     direction *= -1;
                     rb2D.velocity = Vector2.zero;
-                    animator.SetBool("Walking", false);
+                    DoNextAction();
                 }
                 else
                 {
@@ -72,10 +85,58 @@ public class Enemy : MonoBehaviour
                 {
                     enemyState = EnemyState.Idle;
                     rb2D.velocity = new(0, rb2D.velocity.y);
-                    animator.SetBool("Walking", false);
-                    animator.PlayInFixedTime("Idle", 0, 0f);
+                    animator.PlayInFixedTime(IdleHash, 0, 0f);
+                }
+            break;
+            case EnemyState.Attack:
+                if (count > attackTime)
+                {
+                    count = 0;
+                    attackArea.enabled = false;
+                    DoNextAction();
+                }
+                else if (count > attackTime * 0.3f)
+                {
+                    if (!attackArea.enabled) attackArea.enabled = true;
+                    count += Time.deltaTime;
+                }
+                else
+                {
+                    count += Time.deltaTime;
                 }
             break;
         }
+    }
+
+    /// <summary>
+    /// Pasar al siguiente estado segun su patron de movimiento/ataque.
+    /// </summary>
+    private void DoNextAction()
+    {
+        enemyState = script[scriptIndex];
+        scriptIndex = scriptIndex < script.Length-1 ? scriptIndex+1 : 0;
+
+        switch (enemyState)
+        {
+            case EnemyState.Walk:
+                animator.PlayInFixedTime(WalkHash, 0, 0f);
+                break;
+            case EnemyState.Idle:
+                animator.PlayInFixedTime(IdleHash, 0, 0f);
+                break;
+            case EnemyState.Attack:
+                attackArea.enabled = true;
+                animator.PlayInFixedTime(AttackHash, 0, 0f);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Obtener estado del enemigo.
+    /// </summary>
+    /// <returns>enemyState</returns>
+    public EnemyState GetEnemyState()
+    {
+        return enemyState;
     }
 }

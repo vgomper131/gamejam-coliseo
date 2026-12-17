@@ -9,11 +9,11 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3335447876309225413}
-  - component: {fileID: 7258465824383029986}
   - component: {fileID: 3828091432459730342}
+  - component: {fileID: 7258465824383029986}
   - component: {fileID: 1296520560210793611}
   - component: {fileID: 4514891733166969634}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Player
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -36,6 +36,33 @@ Transform:
   - {fileID: 111503902398660069}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!50 &3828091432459730342
+Rigidbody2D:
+  serializedVersion: 4
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 846863020365040876}
+  m_BodyType: 0
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDrag: 0
+  m_AngularDrag: 0.05
+  m_GravityScale: 2
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 0
+  m_SleepingMode: 1
+  m_CollisionDetection: 1
+  m_Constraints: 4
 --- !u!70 &7258465824383029986
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
@@ -71,33 +98,6 @@ CapsuleCollider2D:
   m_Offset: {x: 0, y: 1.8}
   m_Size: {x: 1.87, y: 3.58}
   m_Direction: 0
---- !u!50 &3828091432459730342
-Rigidbody2D:
-  serializedVersion: 4
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 846863020365040876}
-  m_BodyType: 0
-  m_Simulated: 1
-  m_UseFullKinematicContacts: 0
-  m_UseAutoMass: 0
-  m_Mass: 1
-  m_LinearDrag: 0
-  m_AngularDrag: 0.05
-  m_GravityScale: 2
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_Interpolate: 0
-  m_SleepingMode: 1
-  m_CollisionDetection: 1
-  m_Constraints: 4
 --- !u!114 &1296520560210793611
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -124,6 +124,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   counter: 0
+  damageTime: 0.5
   velocity: {x: 0, y: 0}
 --- !u!114 &4514891733166969634
 MonoBehaviour:
@@ -150,7 +151,7 @@ GameObject:
   - component: {fileID: 111503902398660069}
   - component: {fileID: 3473752966595209170}
   - component: {fileID: 8903833069048117762}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Protagonista
   m_TagString: Untagged
   m_Icon: {fileID: 0}

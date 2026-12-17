@@ -8,31 +8,41 @@ public class PlayerController : MonoBehaviour
     private static readonly int IdleHash = Animator.StringToHash("Idle");
     private static readonly int JumpingHash = Animator.StringToHash("Jump");
     private static readonly int WalkingHash = Animator.StringToHash("Walking");
+    private static readonly int CoverHash = Animator.StringToHash("Cover");
+    private static readonly int DamageHash = Animator.StringToHash("Damage");
 
     [SerializeField] Animator animator;
+    [SerializeField] SpriteRenderer spriteRenderer;
     [SerializeField] CapsuleCollider2D capsuleCollider;
     [SerializeField] Rigidbody2D rb2D;
-    [SerializeField] bool isGrounded;
+    [SerializeField] AudioSource shieldSound;
+
     [SerializeField] float moveSpeed = 10f;
     [SerializeField] float jumpSpeed = 10f;
-    public enum PlayerState { Idle, Walking, Jumping, Attack, Cover };
+    public enum PlayerState { Idle, Walking, Jumping, Attack, Cover, Damage };
     [SerializeField] public PlayerState playerState;
     [SerializeField] private LayerMask mask;
     [SerializeField] private LayerMask wall;
     private const float jumpDelay = 0.1f;
     [SerializeField] private float counter;
+    [SerializeField] private float damageTime = 0.5f;
     [SerializeField] private Vector2 velocity;
+    private int direction = 1;
 
     void Awake()
     {
         animator = GetComponentInChildren<Animator>();
+        spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         capsuleCollider = GetComponent<CapsuleCollider2D>();
         rb2D = GetComponent<Rigidbody2D>();
     }
 
     void Update()
     {
-        isGrounded = IsGrounded();
+        if (Input.GetAxisRaw("Horizontal") != 0)
+        {
+            direction = (int)Input.GetAxisRaw("Horizontal");
+        }
 
         float velocityX = Input.GetAxisRaw("Horizontal") * moveSpeed;
 
@@ -45,6 +55,12 @@ public class PlayerController : MonoBehaviour
                     {
                         playerState = PlayerState.Jumping;
                         velocity = new(rb2D.velocity.x, jumpSpeed);
+                    }
+                    else if (Input.GetButtonDown("Fire2"))
+                    {
+                        playerState = PlayerState.Cover;
+                        animator.PlayInFixedTime(CoverHash, 0, 0f);
+                        velocity = new(0, rb2D.velocity.y);
                     }
                     else if (Input.GetAxisRaw("Horizontal") != 0)
                     {
@@ -66,6 +82,12 @@ public class PlayerController : MonoBehaviour
                         playerState = PlayerState.Jumping;
                         animator.Play(JumpingHash, 0, 0f);
                         velocity = new(rb2D.velocity.x, jumpSpeed);
+                    }
+                    else if (Input.GetButtonDown("Fire2"))
+                    {
+                        playerState = PlayerState.Cover;
+                        animator.PlayInFixedTime(CoverHash, 0, 0f);
+                        velocity = new(0, rb2D.velocity.y);
                     }
                     else if (Input.GetAxisRaw("Horizontal") != 0)
                     {
@@ -103,10 +125,47 @@ public class PlayerController : MonoBehaviour
             case PlayerState.Attack:
             break;
             case PlayerState.Cover:
+                if (Input.GetButtonUp("Fire2"))
+                {
+                    playerState = PlayerState.Idle;
+                    animator.Play(IdleHash, 0, 0f);
+                }
+            break;
+            case PlayerState.Damage:
+                if (counter > damageTime)
+                {
+                    counter = 0f;
+                    playerState = PlayerState.Idle;
+                    animator.PlayInFixedTime(IdleHash, 0, 0f);
+                }
+                else
+                {
+                    counter += Time.deltaTime;
+                }
             break;
         }
 
         rb2D.velocity = velocity;
+
+        spriteRenderer.flipX = direction < 0;
+    }
+
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision.collider.CompareTag("Damage"))
+        {
+            if (playerState != PlayerState.Cover)
+            {
+                counter = 0f;
+                playerState = PlayerState.Damage;
+                animator.PlayInFixedTime(DamageHash, 0, 0f);
+                rb2D.AddForce(new Vector2(3f * -direction, 2f), ForceMode2D.Impulse);
+            }
+            else
+            {
+                shieldSound.Play();
+            }
+        }
     }
 
     /// <summary>
