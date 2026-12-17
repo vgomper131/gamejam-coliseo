@@ -12,7 +12,9 @@ GameObject:
   - component: {fileID: 4379380159838981619}
   - component: {fileID: 2964189412505308659}
   - component: {fileID: 6515915169711114233}
-  m_Layer: 0
+  - component: {fileID: 2210891934165424561}
+  - component: {fileID: 3388450341283693749}
+  m_Layer: 7
   m_Name: Enemy_Ciclope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -132,6 +134,121 @@ MonoBehaviour:
   attackTime: 1
   direction: -1
   walkSpeed: 2
+  attackDamage: 10
+--- !u!82 &2210891934165424561
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2084692130976984282}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &3388450341283693749
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2084692130976984282}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57dbc24358d89bd48a9f82a89321731f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  audioSource: {fileID: 0}
+  steps:
+  - {fileID: 8300000, guid: c584af3cb886d2740b48b150737731a4, type: 3}
+  - {fileID: 8300000, guid: d1f585c785d261b4c8ae7e2cf213d832, type: 3}
+  enemy: {fileID: 0}
+  stepDelay: 0.4
 --- !u!1 &5475750035667365116
 GameObject:
   m_ObjectHideFlags: 0
@@ -248,8 +365,8 @@ GameObject:
   m_Component:
   - component: {fileID: 6727203212619791870}
   - component: {fileID: 410057890152878811}
-  m_Layer: 7
-  m_Name: DamageArea
+  m_Layer: 9
+  m_Name: AttackArea
   m_TagString: Damage
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

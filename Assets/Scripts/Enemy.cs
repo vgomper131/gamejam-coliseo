@@ -15,6 +15,7 @@ public class Enemy : MonoBehaviour
     [SerializeField] Rigidbody2D rb2D;
     [SerializeField] CircleCollider2D attackArea;
     [SerializeField] Animator animator;
+    [SerializeField] SpriteRenderer spriteRenderer;
     
     [SerializeField] EnemyState enemyState;
     [SerializeField] EnemyState [] script = 
@@ -30,12 +31,15 @@ public class Enemy : MonoBehaviour
     [SerializeField] private int attackTime = 1;
 
     [SerializeField] private int direction = -1;
+    [SerializeField] bool duel;
     [SerializeField] private float walkSpeed = 3f;
+    [SerializeField] public int attackDamage = 10;
 
     void Awake()
     {
         rb2D = GetComponent<Rigidbody2D>();
         animator = GetComponentInChildren<Animator>();
+        spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         attackArea = GetComponentInChildren<CircleCollider2D>();
     }
 
@@ -70,6 +74,10 @@ public class Enemy : MonoBehaviour
                 {
                     count = 0;
                     direction *= -1;
+                    if (!duel)
+                    {
+                        spriteRenderer.flipX = !spriteRenderer.flipX;
+                    }
                     rb2D.velocity = Vector2.zero;
                     DoNextAction();
                 }

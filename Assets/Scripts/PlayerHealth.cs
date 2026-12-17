@@ -8,26 +8,6 @@ public class PlayerHealth : MonoBehaviour
     [SerializeField] private LifeBar lifebar;
     [SerializeField] private float health = 100f;
 
-    // Start is called before the first frame update
-    void Start()
-    {
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.F))
-        {
-            DecreaseHealth(10f);
-            lifebar.UpdateHealthBar(health);
-        }
-        else if (Input.GetKeyDown(KeyCode.G))
-        {
-            IncreaseHealth(10f);
-            lifebar.UpdateHealthBar(health);
-        }
-    }
-
     /// <summary>
     /// Aumentar barra de vida.
     /// </summary>
@@ -36,12 +16,13 @@ public class PlayerHealth : MonoBehaviour
     {
         if (health + value < 100)
         {
-            health += 10f;                
+            health += 10f;
         }
         else
         {
             health = 100f;
         }
+        lifebar.UpdateHealthBar(health);
     }
 
     /// <summary>
@@ -62,5 +43,15 @@ public class PlayerHealth : MonoBehaviour
         {
             health = 0f;
         }
+        lifebar.UpdateHealthBar(health);
+    }
+
+    /// <summary>
+    /// Obtener cantidad de vida.
+    /// </summary>
+    /// <returns>health</returns>
+    public float GetHealth()
+    {
+        return health;
     }
 }
