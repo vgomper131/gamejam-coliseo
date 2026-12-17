@@ -341,11 +341,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7472609354183583602, guid: 2f3f1d5f45a58b6479dd488608f06259, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 65
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 7472609354183583602, guid: 2f3f1d5f45a58b6479dd488608f06259, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -68
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7472609354183583602, guid: 2f3f1d5f45a58b6479dd488608f06259, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -454,17 +454,9 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1623074629}
     m_Modifications:
-    - target: {fileID: 1800868244611923303, guid: 2b5ef79a37050b64e8df86469d52a25c, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 2367993691126817622, guid: 2b5ef79a37050b64e8df86469d52a25c, type: 3}
       propertyPath: m_Name
       value: GameMenu
-      objectReference: {fileID: 0}
-    - target: {fileID: 2821831460060062334, guid: 2b5ef79a37050b64e8df86469d52a25c, type: 3}
-      propertyPath: m_IsActive
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3893691744847104455, guid: 2b5ef79a37050b64e8df86469d52a25c, type: 3}
       propertyPath: musicAudioSource
