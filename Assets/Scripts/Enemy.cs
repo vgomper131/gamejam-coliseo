@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum EnemyState { Idle, Walk, Damage, Attack }
+public enum EnemyState { Idle, Walk, Turn, Damage, Attack, Dead }
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class Enemy : MonoBehaviour
@@ -11,6 +11,7 @@ public class Enemy : MonoBehaviour
     private static readonly int IdleHash = Animator.StringToHash("Idle");
     private static readonly int WalkHash = Animator.StringToHash("Walk");
     private static readonly int AttackHash = Animator.StringToHash("Attack");
+    private static readonly int DeathHash = Animator.StringToHash("Death");
 
     [SerializeField] Rigidbody2D rb2D;
     [SerializeField] CircleCollider2D attackArea;
@@ -20,20 +21,21 @@ public class Enemy : MonoBehaviour
     [SerializeField] EnemyState enemyState;
     [SerializeField] EnemyState [] script = 
     { 
-        EnemyState.Walk, 
-        EnemyState.Attack
+        EnemyState.Walk,
+        EnemyState.Attack,
+        EnemyState.Turn
     };
     [SerializeField] int scriptIndex;
     [SerializeField] private float count;
 
     [SerializeField] private int idleTime = 2;
     [SerializeField] private int walkTime = 3;
-    [SerializeField] private int attackTime = 1;
 
     [SerializeField] private int direction = -1;
     [SerializeField] bool duel;
     [SerializeField] private float walkSpeed = 3f;
     [SerializeField] public int attackDamage = 10;
+    [SerializeField] public float health = 30f;
 
     void Awake()
     {
@@ -55,6 +57,8 @@ public class Enemy : MonoBehaviour
             enemyState = EnemyState.Damage;
             animator.PlayInFixedTime(DamageHash, 0, 0f);
         }
+
+        AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
         switch (enemyState)
         {
             case EnemyState.Idle:
@@ -73,12 +77,11 @@ public class Enemy : MonoBehaviour
                 if (count > walkTime)
                 {
                     count = 0;
-                    direction *= -1;
                     if (!duel)
                     {
                         spriteRenderer.flipX = !spriteRenderer.flipX;
                     }
-                    rb2D.velocity = Vector2.zero;
+                    rb2D.velocity *= Vector2.up;
                     DoNextAction();
                 }
                 else
@@ -87,30 +90,50 @@ public class Enemy : MonoBehaviour
                     rb2D.velocity = new(walkSpeed * direction, rb2D.velocity.y);
                 }
             break;
+            case EnemyState.Turn:
+                if (count > 0.5f)
+                {
+                    count = 0f;
+                    DoNextAction();
+                }
+                else
+                {
+                    count += Time.deltaTime;
+                }
+            break;
             case EnemyState.Damage:
-                AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
                 if (stateInfo.normalizedTime >= 1)
                 {
-                    enemyState = EnemyState.Idle;
-                    rb2D.velocity = new(0, rb2D.velocity.y);
-                    animator.PlayInFixedTime(IdleHash, 0, 0f);
+                    if (health <= 0)
+                    {
+                        enemyState = EnemyState.Dead;
+                        animator.Play(DeathHash, 0, 0f);
+                    }
+                    else
+                    {
+                        enemyState = EnemyState.Idle;
+                        rb2D.velocity = new(0, rb2D.velocity.y);
+                        animator.Play(IdleHash, 0, 0f);                        
+                    }
                 }
             break;
             case EnemyState.Attack:
-                if (count > attackTime)
+                if (stateInfo.normalizedTime >= 1)
                 {
                     count = 0;
                     attackArea.enabled = false;
                     DoNextAction();
                 }
-                else if (count > attackTime * 0.3f)
+                else if (stateInfo.normalizedTime > 0.3f)
                 {
                     if (!attackArea.enabled) attackArea.enabled = true;
-                    count += Time.deltaTime;
                 }
-                else
+            break;
+            case EnemyState.Dead:
+                stateInfo = animator.GetCurrentAnimatorStateInfo(0);
+                if (stateInfo.normalizedTime >= 1)
                 {
-                    count += Time.deltaTime;
+                    Destroy(gameObject);
                 }
             break;
         }
@@ -136,6 +159,10 @@ public class Enemy : MonoBehaviour
                 attackArea.enabled = true;
                 animator.PlayInFixedTime(AttackHash, 0, 0f);
                 break;
+            case EnemyState.Turn:
+                animator.PlayInFixedTime(IdleHash, 0, 0f);
+                direction *= -1;
+            break;
         }
     }
 
@@ -146,5 +173,24 @@ public class Enemy : MonoBehaviour
     public EnemyState GetEnemyState()
     {
         return enemyState;
+    }
+
+    /// <summary>
+    /// Cambiar al estado Damage.
+    /// </summary>
+    public void SetToDamageState()
+    {
+        animator.Play(DamageHash, 0, 0f);
+        enemyState = EnemyState.Damage;
+        rb2D.velocity *= Vector2.up;
+    }
+    
+    /// <summary>
+    /// Quitarle vida.
+    /// </summary>
+    /// <param name="amount">Cantidad de dano.</param>
+    public void DecreaseHealth(float amount)
+    {
+        health -= amount;        
     }
 }

@@ -11,12 +11,14 @@ public class PlayerController : MonoBehaviour
     private static readonly int CoverHash = Animator.StringToHash("Cover");
     private static readonly int DamageHash = Animator.StringToHash("Damage");
     private static readonly int LandHash = Animator.StringToHash("Land");
+    private static readonly int AttackHash = Animator.StringToHash("Attack");
 
     [SerializeField] PlayerHealth playerHealth;
     [SerializeField] Animator animator;
     [SerializeField] SpriteRenderer spriteRenderer;
     [SerializeField] CapsuleCollider2D capsuleCollider;
     [SerializeField] Rigidbody2D rb2D;
+    [SerializeField] CircleCollider2D attackArea;
 
     [SerializeField] AudioSource audioSource;
     [SerializeField] AudioClip shieldSound;
@@ -34,6 +36,7 @@ public class PlayerController : MonoBehaviour
     private const float landDelay = 0.3f;
     [SerializeField] private float counter;
     [SerializeField] private float damageTime = 0.5f;
+    [SerializeField] private float attackTime = 0.5f;
     [SerializeField] private Vector2 velocity;
     private int direction = 1;
 
@@ -46,38 +49,65 @@ public class PlayerController : MonoBehaviour
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         capsuleCollider = GetComponent<CapsuleCollider2D>();
         rb2D = GetComponent<Rigidbody2D>();
+        attackArea = GetComponentInChildren<CircleCollider2D>();
+    }
+
+    void Start()
+    {
+        spriteRenderer.flipX = direction <= 0;
     }
 
     void Update()
     {
-        if (Input.GetAxisRaw("Horizontal") != 0)
+        // Definir direccion a la que mira.
+        int horizontal = (int)Input.GetAxisRaw("Horizontal");
+        if (horizontal != 0 && horizontal != direction)
         {
-            direction = (int)Input.GetAxisRaw("Horizontal");
+            direction = horizontal;
+            spriteRenderer.flipX = direction <= 0;
         }
 
+        // Sincronizar area de ataque con la direccion.
+        float absX = Mathf.Abs(attackArea.transform.localPosition.x);
+        if (attackArea.transform.localPosition.x > 0 && direction < 0)
+        {
+            attackArea.transform.localPosition = new(absX - absX*2, attackArea.transform.localPosition.y);            
+        }
+        if (attackArea.transform.localPosition.x < 0 && direction > 0)
+        {
+            attackArea.transform.localPosition = new(absX, attackArea.transform.localPosition.y);
+        }
+
+        // Velocidad horizontal del personaje.
         float velocityX = Input.GetAxisRaw("Horizontal") * moveSpeed;
 
+        // MAQUINA DE ESTADOS
         switch (playerState)
         {
             case PlayerState.Idle:
                 if (IsGrounded())
-                {                    
+                {
                     if (Input.GetButtonDown("Jump"))
                     {
                         playerState = PlayerState.Jumping;
                         velocity = new(rb2D.velocity.x, jumpSpeed);
-                        animator.PlayInFixedTime(JumpHash, 0, 0f);
+                        animator.Play(JumpHash, 0, 0f);
+                    }
+                    else if (Input.GetButtonDown("Fire1"))
+                    {
+                        playerState = PlayerState.Attack;
+                        animator.Play(AttackHash, 0, 0f);
                     }
                     else if (Input.GetButton("Fire2"))
                     {
                         playerState = PlayerState.Cover;
-                        animator.PlayInFixedTime(CoverHash, 0, 0f);
+                        animator.Play(CoverHash, 0, 0f);
                         velocity = new(0, rb2D.velocity.y);
                     }
                     else if (Input.GetAxisRaw("Horizontal") != 0)
                     {
                         playerState = PlayerState.Walking;
-                        animator.PlayInFixedTime(WalkHash, 0, 0f);
+                        animator.Play(WalkHash, 0, 0f);
                     }
                 }
                 else
@@ -94,12 +124,17 @@ public class PlayerController : MonoBehaviour
                         playerState = PlayerState.Jumping;
                         velocity = new(rb2D.velocity.x, jumpSpeed);
                         animator.Play(JumpHash, 0, 0f);
-                        animator.PlayInFixedTime(JumpHash, 0, 0f);
+                        animator.Play(JumpHash, 0, 0f);
+                    }
+                    else if (Input.GetButtonDown("Fire1"))
+                    {
+                        playerState = PlayerState.Attack;
+                        animator.Play(AttackHash, 0, 0f);
                     }
                     else if (Input.GetButton("Fire2"))
                     {
                         playerState = PlayerState.Cover;
-                        animator.PlayInFixedTime(CoverHash, 0, 0f);
+                        animator.Play(CoverHash, 0, 0f);
                         velocity = new(0, rb2D.velocity.y);
                     }
                     else if (Input.GetAxisRaw("Horizontal") != 0)
@@ -110,14 +145,14 @@ public class PlayerController : MonoBehaviour
                     {
                         playerState = PlayerState.Idle;
                         velocity = new(0, rb2D.velocity.y);
-                        animator.PlayInFixedTime(IdleHash, 0, 0f);
+                        animator.Play(IdleHash, 0, 0f);
                     }
                 }
                 else
                 {
                     playerState = PlayerState.Jumping;
                     animator.Play(JumpHash, 0, 0f);
-                    animator.PlayInFixedTime(JumpHash, 0, 0f);
+                    animator.Play(JumpHash, 0, 0f);
                 }
             break;
             case PlayerState.Jumping:
@@ -134,8 +169,16 @@ public class PlayerController : MonoBehaviour
                 }
                 else
                 {
-                    counter += Time.deltaTime;
-                    velocity = new(velocityX, rb2D.velocity.y);
+                    if (Input.GetButtonDown("Fire1"))
+                    {
+                        playerState = PlayerState.Attack;
+                        animator.Play(AttackHash, 0, 0f);
+                    }
+                    else
+                    {
+                        counter += Time.deltaTime;
+                        velocity = new(velocityX, rb2D.velocity.y);
+                    }
                 }
             break;
             case PlayerState.Landing:
@@ -152,6 +195,23 @@ public class PlayerController : MonoBehaviour
                 }
             break;
             case PlayerState.Attack:
+                if (counter > attackTime)
+                {
+                    counter = 0f;
+                    attackArea.enabled = false;
+                    playerState = PlayerState.Idle;
+                    animator.Play(IdleHash, 0, 0f);
+                }
+                else
+                {
+                    if (counter > attackTime * 0.5f && !attackArea.enabled)
+                    {
+                        attackArea.enabled = true;
+                        attackArea.transform.localPosition = new Vector3(attackArea.transform.localPosition.x * direction, attackArea.transform.localPosition.y, 0f);
+                    }
+                    counter += Time.deltaTime;
+                    velocity = new(velocityX, rb2D.velocity.y);
+                }
             break;
             case PlayerState.Cover:
                 if (Input.GetButtonUp("Fire2"))
@@ -165,7 +225,7 @@ public class PlayerController : MonoBehaviour
                 {
                     counter = 0f;
                     playerState = PlayerState.Idle;
-                    animator.PlayInFixedTime(IdleHash, 0, 0f);
+                    animator.Play(IdleHash, 0, 0f);
                 }
                 else
                 {
@@ -174,35 +234,8 @@ public class PlayerController : MonoBehaviour
             break;
         }
 
+        // Aplicar velocidad al rigidbody.
         rb2D.velocity = velocity;
-
-        spriteRenderer.flipX = direction < 0;
-    }
-
-    void OnCollisionEnter2D(Collision2D collision)
-    {
-        if (collision.collider.CompareTag("Damage"))
-        {
-            Enemy enemy = collision.collider.GetComponentInParent<Enemy>();
-            
-            if (playerState != PlayerState.Cover)
-            {
-                counter = 0f;
-                playerState = PlayerState.Damage;
-                animator.PlayInFixedTime(DamageHash, 0, 0f);
-                rb2D.AddForce(new Vector2(3f * -direction, 2f), ForceMode2D.Impulse);
-                playerHealth.DecreaseHealth(enemy.attackDamage);
-
-                audioSource.clip = damageSound[damageSoundAlt];
-                damageSoundAlt = damageSoundAlt == 0 ? 1 : 0;
-                audioSource.Play();
-            }
-            else
-            {
-                audioSource.clip = shieldSound;
-                audioSource.Play();
-            }
-        }
     }
 
     /// <summary>
@@ -212,6 +245,41 @@ public class PlayerController : MonoBehaviour
     bool IsGrounded()
     {
         return Physics2D.OverlapCircle(new Vector2(transform.position.x, transform.position.y - 0.1f), capsuleCollider.size.x * 0.5f, mask);
+    }
+
+    /// <summary>
+    /// Danar al jugador.
+    /// </summary>
+    /// <param name="amount">Cantidad de dano.</param>
+    public void DamagePlayer(float amount)
+    {
+        counter = 0f;
+        playerState = PlayerState.Damage;
+        animator.Play(DamageHash, 0, 0f);
+        rb2D.AddForce(new Vector2(3f * -direction, 2f), ForceMode2D.Impulse);
+        playerHealth.DecreaseHealth(amount);
+
+        // aplicar audio
+        PlayDamageSound();
+    }
+
+    /// <summary>
+    /// Reproducir efecto del escudo.
+    /// </summary>
+    public void PlayShieldSound()
+    {
+        audioSource.clip = shieldSound;
+        audioSource.Play();
+    }
+
+    /// <summary>
+    /// Reproducir sonido de dano.
+    /// </summary>
+    private void PlayDamageSound()
+    {
+        audioSource.clip = damageSound[damageSoundAlt];
+        damageSoundAlt = damageSoundAlt == 0 ? 1 : 0;
+        audioSource.Play();
     }
 
     /*--------------------------------------------------

@@ -200,6 +200,7 @@ GameObject:
   m_Component:
   - component: {fileID: 195019493}
   - component: {fileID: 195019494}
+  - component: {fileID: 195019495}
   m_Layer: 9
   m_Name: AttackArea
   m_TagString: Damage
@@ -251,12 +252,25 @@ CircleCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_UsedByComposite: 0
   m_Offset: {x: 0, y: 0}
   serializedVersion: 2
   m_Radius: 1.1
+--- !u!114 &195019495
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 195019492}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76f897c2d6c007542a848565248394d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  attackDamage: 10
 --- !u!4 &404500449 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5312907972509847551, guid: 357a1204793a9b046942228f1784f561, type: 3}
@@ -427,6 +441,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3335447876309225413, guid: d7139695d3316fe45b9ee2ec2509033b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3473752966595209170, guid: d7139695d3316fe45b9ee2ec2509033b, type: 3}
+      propertyPath: m_FlipX
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4514891733166969634, guid: d7139695d3316fe45b9ee2ec2509033b, type: 3}
@@ -744,6 +762,24 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7628747430909414084, guid: 357a1204793a9b046942228f1784f561, type: 3}
   m_PrefabInstance: {fileID: 1993806147}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1938444147 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8304993049284039030, guid: 5bd031fc6ac41374e8bce72260ef4c0b, type: 3}
+  m_PrefabInstance: {fileID: 1969801980}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1938444150
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1938444147}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8bc58c60c6e64e468be4f66fe4ac2d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  parent: {fileID: 0}
 --- !u!1001 &1969801980
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -792,18 +828,41 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 410057890152878811, guid: 5bd031fc6ac41374e8bce72260ef4c0b, type: 3}
+      propertyPath: m_IsTrigger
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 558929715930121557, guid: 5bd031fc6ac41374e8bce72260ef4c0b, type: 3}
+      propertyPath: m_Color.a
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2084692130976984282, guid: 5bd031fc6ac41374e8bce72260ef4c0b, type: 3}
       propertyPath: m_Name
       value: Enemy_Ciclope
       objectReference: {fileID: 0}
-    - target: {fileID: 2084692130976984282, guid: 5bd031fc6ac41374e8bce72260ef4c0b, type: 3}
-      propertyPath: m_IsActive
-      value: 0
+    - target: {fileID: 6515915169711114233, guid: 5bd031fc6ac41374e8bce72260ef4c0b, type: 3}
+      propertyPath: vanishTime
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6515915169711114233, guid: 5bd031fc6ac41374e8bce72260ef4c0b, type: 3}
+      propertyPath: script.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6515915169711114233, guid: 5bd031fc6ac41374e8bce72260ef4c0b, type: 3}
+      propertyPath: script.Array.data[1]
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6515915169711114233, guid: 5bd031fc6ac41374e8bce72260ef4c0b, type: 3}
+      propertyPath: script.Array.data[2]
+      value: 2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8304993049284039030, guid: 5bd031fc6ac41374e8bce72260ef4c0b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1938444150}
   m_SourcePrefab: {fileID: 100100000, guid: 5bd031fc6ac41374e8bce72260ef4c0b, type: 3}
 --- !u!82 &1971392891 stripped
 AudioSource:
@@ -1227,6 +1286,7 @@ MonoBehaviour:
   duel: 0
   walkSpeed: 3
   attackDamage: 10
+  health: 30
 --- !u!1 &5672123939778624790
 GameObject:
   m_ObjectHideFlags: 0
@@ -1247,7 +1307,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!82 &6020585541820377884
 AudioSource:
   m_ObjectHideFlags: 0

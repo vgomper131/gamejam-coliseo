@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 3388450341283693749}
   m_Layer: 7
   m_Name: Enemy_Ciclope
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -125,6 +125,7 @@ MonoBehaviour:
   rb2D: {fileID: 0}
   attackArea: {fileID: 0}
   animator: {fileID: 0}
+  spriteRenderer: {fileID: 0}
   enemyState: 0
   script: 0100000003000000
   scriptIndex: 0
@@ -133,8 +134,10 @@ MonoBehaviour:
   walkTime: 3
   attackTime: 1
   direction: -1
+  duel: 0
   walkSpeed: 2
   attackDamage: 10
+  health: 30
 --- !u!82 &2210891934165424561
 AudioSource:
   m_ObjectHideFlags: 0
