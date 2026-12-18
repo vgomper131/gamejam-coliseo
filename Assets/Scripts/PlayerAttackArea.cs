@@ -4,7 +4,12 @@ using UnityEngine;
 
 public class PlayerAttackArea : MonoBehaviour
 {
-    [SerializeField] private int attackDamage = 10;
+    [SerializeField] private PlayerController playerController;
+
+    void Awake()
+    {
+        playerController = GetComponentInParent<PlayerController>();
+    }
 
 
     void OnTriggerEnter2D(Collider2D collision)
@@ -12,10 +17,11 @@ public class PlayerAttackArea : MonoBehaviour
         if (collision.CompareTag("Enemy"))
         {
             Enemy enemy = collision.gameObject.GetComponent<Enemy>();
-            if (enemy.GetEnemyState() != EnemyState.Damage)
+            if (enemy.GetEnemyState() == Enemy.EnemyAction.Idle || enemy.GetEnemyState() == Enemy.EnemyAction.Walk)
             {
-                enemy.DecreaseHealth(attackDamage);
+                enemy.DecreaseHealth(playerController.attackDamage);
                 enemy.SetToDamageState();
+                playerController.PlayCutSound();
             }
         }
     }

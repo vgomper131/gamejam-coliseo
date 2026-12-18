@@ -10,7 +10,6 @@ public class PlayerController : MonoBehaviour
     private static readonly int WalkHash = Animator.StringToHash("Walk");
     private static readonly int CoverHash = Animator.StringToHash("Cover");
     private static readonly int DamageHash = Animator.StringToHash("Damage");
-    private static readonly int LandHash = Animator.StringToHash("Land");
     private static readonly int AttackHash = Animator.StringToHash("Attack");
 
     [SerializeField] PlayerHealth playerHealth;
@@ -24,19 +23,22 @@ public class PlayerController : MonoBehaviour
     [SerializeField] AudioClip shieldSound;
     [SerializeField] AudioClip[] damageSound = new AudioClip[2];
     [SerializeField] AudioClip landingSound;
+    [SerializeField] AudioClip swordSwing;
+    [SerializeField] AudioClip swordCut;
     private int damageSoundAlt;
 
     [SerializeField] float moveSpeed = 10f;
     [SerializeField] float jumpSpeed = 10f;
-    public enum PlayerState { Idle, Walking, Jumping, Landing, Attack, Cover, Damage };
+    public enum PlayerState { Idle, Walking, Jumping, Attack, Cover, Damage, Dead };
     [SerializeField] public PlayerState playerState;
     [SerializeField] private LayerMask mask;
     [SerializeField] private LayerMask wall;
     private const float jumpDelay = 0.1f;
-    private const float landDelay = 0.3f;
     [SerializeField] private float counter;
     [SerializeField] private float damageTime = 0.5f;
     [SerializeField] private float attackTime = 0.5f;
+    [SerializeField] public int attackDamage = 10;
+
     [SerializeField] private Vector2 velocity;
     private int direction = 1;
 
@@ -97,6 +99,7 @@ public class PlayerController : MonoBehaviour
                     {
                         playerState = PlayerState.Attack;
                         animator.Play(AttackHash, 0, 0f);
+                        PlaySwordSound();
                     }
                     else if (Input.GetButton("Fire2"))
                     {
@@ -124,12 +127,12 @@ public class PlayerController : MonoBehaviour
                         playerState = PlayerState.Jumping;
                         velocity = new(rb2D.velocity.x, jumpSpeed);
                         animator.Play(JumpHash, 0, 0f);
-                        animator.Play(JumpHash, 0, 0f);
                     }
                     else if (Input.GetButtonDown("Fire1"))
                     {
                         playerState = PlayerState.Attack;
                         animator.Play(AttackHash, 0, 0f);
+                        PlaySwordSound();
                     }
                     else if (Input.GetButton("Fire2"))
                     {
@@ -152,7 +155,6 @@ public class PlayerController : MonoBehaviour
                 {
                     playerState = PlayerState.Jumping;
                     animator.Play(JumpHash, 0, 0f);
-                    animator.Play(JumpHash, 0, 0f);
                 }
             break;
             case PlayerState.Jumping:
@@ -160,10 +162,10 @@ public class PlayerController : MonoBehaviour
                 {
                     if (counter >= jumpDelay)
                     {
-                        playerState = PlayerState.Landing;
-                        animator.Play(LandHash, 0, 0f);
+                        playerState = PlayerState.Idle;
+                        animator.Play(IdleHash, 0, 0f);
                         audioSource.clip = landingSound;
-                        audioSource.PlayDelayed(0.4f);
+                        audioSource.PlayDelayed(0.2f);
                         counter = 0;
                     }
                 }
@@ -173,25 +175,14 @@ public class PlayerController : MonoBehaviour
                     {
                         playerState = PlayerState.Attack;
                         animator.Play(AttackHash, 0, 0f);
+                        PlaySwordSound();
+                        counter = 0;
                     }
                     else
                     {
                         counter += Time.deltaTime;
-                        velocity = new(velocityX, rb2D.velocity.y);
+                        velocity = new(velocityX, rb2D.velocity.y);                
                     }
-                }
-            break;
-            case PlayerState.Landing:
-                if (counter > landDelay)
-                {
-                    counter = 0f;
-                    playerState = PlayerState.Idle;
-                    animator.Play(IdleHash, 0, 0f);
-                }
-                else
-                {
-                    counter += Time.deltaTime;
-                    velocity = new(velocityX * 0.5f, rb2D.velocity.y);
                 }
             break;
             case PlayerState.Attack:
@@ -232,6 +223,8 @@ public class PlayerController : MonoBehaviour
                     counter += Time.deltaTime;
                 }
             break;
+            case PlayerState.Dead:
+            break;
         }
 
         // Aplicar velocidad al rigidbody.
@@ -244,7 +237,7 @@ public class PlayerController : MonoBehaviour
     /// <returns>Physics2D.OverlapCircle(transform.position, capsuleCollider.size.x)</returns>
     bool IsGrounded()
     {
-        return Physics2D.OverlapCircle(new Vector2(transform.position.x, transform.position.y - 0.1f), capsuleCollider.size.x * 0.5f, mask);
+        return Physics2D.OverlapCircle(new Vector2(transform.position.x, transform.position.y - 0.01f), capsuleCollider.size.x * 0.5f, mask);
     }
 
     /// <summary>
@@ -268,6 +261,7 @@ public class PlayerController : MonoBehaviour
     /// </summary>
     public void PlayShieldSound()
     {
+        audioSource.pitch = 1.0f;
         audioSource.clip = shieldSound;
         audioSource.Play();
     }
@@ -277,8 +271,29 @@ public class PlayerController : MonoBehaviour
     /// </summary>
     private void PlayDamageSound()
     {
+        audioSource.pitch = 1.1f;
         audioSource.clip = damageSound[damageSoundAlt];
         damageSoundAlt = damageSoundAlt == 0 ? 1 : 0;
+        audioSource.Play();
+    }
+
+    /// <summary>
+    /// Reproducir sonido de espada en el aire.
+    /// </summary>
+    public void PlaySwordSound()
+    {
+        audioSource.pitch = 1f;
+        audioSource.clip = swordSwing;
+        audioSource.Play();
+    }
+
+    /// <summary>
+    /// Reproducir sonido de espada cortando.
+    /// </summary>
+    public void PlayCutSound()
+    {
+        audioSource.pitch = 1f;
+        audioSource.clip = swordCut;
         audioSource.Play();
     }
 

@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 6515915169711114233}
   - component: {fileID: 2210891934165424561}
   - component: {fileID: 3388450341283693749}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: Enemy_Ciclope
   m_TagString: Enemy
   m_Icon: {fileID: 0}
@@ -80,7 +80,7 @@ BoxCollider2D:
     m_Bits: 0
   m_ExcludeLayers:
     serializedVersion: 2
-    m_Bits: 256
+    m_Bits: 0
   m_LayerOverridePriority: 0
   m_ForceSendLayers:
     serializedVersion: 2
@@ -122,17 +122,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e64a8b09d9cd76b429658df4517ea7ce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  enemySound: {fileID: 0}
   rb2D: {fileID: 0}
   attackArea: {fileID: 0}
   animator: {fileID: 0}
   spriteRenderer: {fileID: 0}
   enemyState: 0
-  script: 0100000003000000
+  script: 010000000400000002000000
   scriptIndex: 0
   count: 0
   idleTime: 2
   walkTime: 3
-  attackTime: 1
   direction: -1
   duel: 0
   walkSpeed: 2
@@ -250,6 +250,8 @@ MonoBehaviour:
   steps:
   - {fileID: 8300000, guid: c584af3cb886d2740b48b150737731a4, type: 3}
   - {fileID: 8300000, guid: d1f585c785d261b4c8ae7e2cf213d832, type: 3}
+  damageSound: {fileID: 8300000, guid: 5583e9c9a0afdf0408f9d0946666f85a, type: 3}
+  attackSound: {fileID: 8300000, guid: d60078c666174094aa907f41335622b2, type: 3}
   enemy: {fileID: 0}
   stepDelay: 0.4
 --- !u!1 &5475750035667365116
@@ -368,6 +370,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6727203212619791870}
   - component: {fileID: 410057890152878811}
+  - component: {fileID: 1500091870853602202}
   m_Layer: 9
   m_Name: AttackArea
   m_TagString: Damage
@@ -419,9 +422,22 @@ CircleCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_UsedByComposite: 0
   m_Offset: {x: 0, y: 0}
   serializedVersion: 2
   m_Radius: 1.58
+--- !u!114 &1500091870853602202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8304993049284039030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8bc58c60c6e64e468be4f66fe4ac2d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  parent: {fileID: 0}

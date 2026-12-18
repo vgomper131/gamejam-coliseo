@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum EnemyState { Idle, Walk, Turn, Damage, Attack, Dead }
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class Enemy : MonoBehaviour
@@ -13,17 +12,20 @@ public class Enemy : MonoBehaviour
     private static readonly int AttackHash = Animator.StringToHash("Attack");
     private static readonly int DeathHash = Animator.StringToHash("Death");
 
+    [SerializeField] EnemySound enemySound;
+
     [SerializeField] Rigidbody2D rb2D;
     [SerializeField] CircleCollider2D attackArea;
     [SerializeField] Animator animator;
     [SerializeField] SpriteRenderer spriteRenderer;
     
-    [SerializeField] EnemyState enemyState;
-    [SerializeField] EnemyState [] script = 
+    public enum EnemyAction { Idle, Walk, Turn, Damage, Attack, Dead }
+    [SerializeField] EnemyAction enemyAction;
+    [SerializeField] EnemyAction [] script = 
     { 
-        EnemyState.Walk,
-        EnemyState.Attack,
-        EnemyState.Turn
+        EnemyAction.Walk,
+        EnemyAction.Attack,
+        EnemyAction.Turn
     };
     [SerializeField] int scriptIndex;
     [SerializeField] private float count;
@@ -32,36 +34,42 @@ public class Enemy : MonoBehaviour
     [SerializeField] private int walkTime = 3;
 
     [SerializeField] private int direction = -1;
-    [SerializeField] bool duel;
     [SerializeField] private float walkSpeed = 3f;
     [SerializeField] public int attackDamage = 10;
     [SerializeField] public float health = 30f;
 
+    [SerializeField] Transform target;
+    [SerializeField] bool dueling;
+
+
     void Awake()
     {
+        enemySound = GetComponent<EnemySound>();
         rb2D = GetComponent<Rigidbody2D>();
         animator = GetComponentInChildren<Animator>();
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         attackArea = GetComponentInChildren<CircleCollider2D>();
+
+        target = GameObject.FindWithTag("Player").transform;
     }
 
     void Start()
     {
-        enemyState = EnemyState.Idle;
-    }    
+        enemyAction = EnemyAction.Idle;
+    }
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.R) && enemyState != EnemyState.Damage)
+        if (Input.GetKeyDown(KeyCode.R) && enemyAction != EnemyAction.Damage)
         {
-            enemyState = EnemyState.Damage;
-            animator.PlayInFixedTime(DamageHash, 0, 0f);
+            enemyAction = EnemyAction.Damage;
+            animator.Play(DamageHash, 0, 0f);
         }
 
         AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
-        switch (enemyState)
+        switch (enemyAction)
         {
-            case EnemyState.Idle:
+            case EnemyAction.Idle:
                 if (count > idleTime)
                 {
                     count = 0;
@@ -73,14 +81,10 @@ public class Enemy : MonoBehaviour
                     rb2D.velocity = new(0, rb2D.velocity.y);
                 }
             break;
-            case EnemyState.Walk:
+            case EnemyAction.Walk:
                 if (count > walkTime)
                 {
                     count = 0;
-                    if (!duel)
-                    {
-                        spriteRenderer.flipX = !spriteRenderer.flipX;
-                    }
                     rb2D.velocity *= Vector2.up;
                     DoNextAction();
                 }
@@ -90,7 +94,7 @@ public class Enemy : MonoBehaviour
                     rb2D.velocity = new(walkSpeed * direction, rb2D.velocity.y);
                 }
             break;
-            case EnemyState.Turn:
+            case EnemyAction.Turn:
                 if (count > 0.5f)
                 {
                     count = 0f;
@@ -101,35 +105,35 @@ public class Enemy : MonoBehaviour
                     count += Time.deltaTime;
                 }
             break;
-            case EnemyState.Damage:
+            case EnemyAction.Damage:
                 if (stateInfo.normalizedTime >= 1)
                 {
                     if (health <= 0)
                     {
-                        enemyState = EnemyState.Dead;
+                        enemyAction = EnemyAction.Dead;
                         animator.Play(DeathHash, 0, 0f);
                     }
                     else
                     {
-                        enemyState = EnemyState.Idle;
+                        enemyAction = EnemyAction.Idle;
                         rb2D.velocity = new(0, rb2D.velocity.y);
                         animator.Play(IdleHash, 0, 0f);                        
                     }
                 }
             break;
-            case EnemyState.Attack:
-                if (stateInfo.normalizedTime >= 1)
+            case EnemyAction.Attack:
+                if (stateInfo.normalizedTime >= 1f)
                 {
                     count = 0;
                     attackArea.enabled = false;
                     DoNextAction();
                 }
-                else if (stateInfo.normalizedTime > 0.3f)
+                else if (stateInfo.normalizedTime > 0.7f)
                 {
                     if (!attackArea.enabled) attackArea.enabled = true;
                 }
             break;
-            case EnemyState.Dead:
+            case EnemyAction.Dead:
                 stateInfo = animator.GetCurrentAnimatorStateInfo(0);
                 if (stateInfo.normalizedTime >= 1)
                 {
@@ -144,24 +148,26 @@ public class Enemy : MonoBehaviour
     /// </summary>
     private void DoNextAction()
     {
-        enemyState = script[scriptIndex];
+        enemyAction = script[scriptIndex];
         scriptIndex = scriptIndex < script.Length-1 ? scriptIndex+1 : 0;
 
-        switch (enemyState)
+        switch (enemyAction)
         {
-            case EnemyState.Walk:
-                animator.PlayInFixedTime(WalkHash, 0, 0f);
+            case EnemyAction.Walk:
+                animator.Play(WalkHash, 0, 0f);
                 break;
-            case EnemyState.Idle:
-                animator.PlayInFixedTime(IdleHash, 0, 0f);
+            case EnemyAction.Idle:
+                animator.Play(IdleHash, 0, 0f);
                 break;
-            case EnemyState.Attack:
-                attackArea.enabled = true;
-                animator.PlayInFixedTime(AttackHash, 0, 0f);
+            case EnemyAction.Attack:
+                animator.Play(AttackHash, 0, 0f);
+                enemySound.PlayAttackSound();
                 break;
-            case EnemyState.Turn:
-                animator.PlayInFixedTime(IdleHash, 0, 0f);
+            case EnemyAction.Turn:
+                animator.Play(IdleHash, 0, 0f);
                 direction *= -1;
+                spriteRenderer.flipX = !spriteRenderer.flipX;
+                attackArea.transform.localPosition = new(attackArea.transform.localPosition.x * -1, attackArea.transform.localPosition.y);
             break;
         }
     }
@@ -170,9 +176,9 @@ public class Enemy : MonoBehaviour
     /// Obtener estado del enemigo.
     /// </summary>
     /// <returns>enemyState</returns>
-    public EnemyState GetEnemyState()
+    public EnemyAction GetEnemyState()
     {
-        return enemyState;
+        return enemyAction;
     }
 
     /// <summary>
@@ -180,9 +186,13 @@ public class Enemy : MonoBehaviour
     /// </summary>
     public void SetToDamageState()
     {
+        Debug.Log("SetToDamageState");
+        count = 0f;
         animator.Play(DamageHash, 0, 0f);
-        enemyState = EnemyState.Damage;
+        enemyAction = EnemyAction.Damage;
         rb2D.velocity *= Vector2.up;
+
+        enemySound.PlayDamageSound();
     }
     
     /// <summary>

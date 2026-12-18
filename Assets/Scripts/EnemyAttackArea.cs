@@ -16,7 +16,7 @@ public class EnemyAttackArea : MonoBehaviour
         if (collision.CompareTag("Player"))
         {
             PlayerController player = collision.GetComponent<PlayerController>();
-            if (player.playerState != PlayerController.PlayerState.Cover)
+            if (player.playerState != PlayerController.PlayerState.Cover && player.playerState != PlayerController.PlayerState.Dead)
             {
                 player.DamagePlayer(parent.attackDamage);                
             }
