@@ -4,48 +4,42 @@ using UnityEngine;
 
 public class MainCamera : MonoBehaviour
 {
-    [SerializeField] Transform target;
-    [SerializeField] float speed;
-    [SerializeField] Transform cameraLimitLeft;
-    [SerializeField] Transform cameraLimitRight;
-    [SerializeField] Vector3 targetPosition;
-    [SerializeField] Vector3 offset = new(0, -3.11f, 0);
+    [SerializeField] Background background;
+    [SerializeField] Transform targetTransform;
 
-    private float lastX;
-    [SerializeField] private int cameraDirection = 0;
+    [SerializeField] float speed;
+    [SerializeField] Vector3 offset;
+
 
     void Awake()
     {
-        target = GameObject.FindWithTag("Player").transform;
+        targetTransform = GameObject.FindWithTag("Player").transform;
     }
 
-    // Start is called before the first frame update
     void Start()
     {
-        
+        offset = new (offset.x, transform.position.y - targetTransform.position.y, offset.z);
+        //Debug.Log("width: " + background.bounds.extents.x + ", height: " + background.bounds.extents.y);
     }
 
-    // Update is called once per frame
     void Update()
     {
-        float targetPositionX = Mathf.Clamp(target.position.x, cameraLimitLeft.position.x, cameraLimitRight.position.x);
-        transform.position = new Vector3(targetPositionX, 0, -10) + offset;
-        
-        cameraDirection = transform.position.x >= lastX ? 1 : -1;
+        // Obtener dimensiones de la camara.
+        float cameraHalfHeight = Camera.main.orthographicSize;
+        float cameraHalfWidth = Camera.main.orthographicSize * Camera.main.aspect;
 
-        //Debug.Log("LastX: " + lastX + ", X: " + transform.position.x);
-    }
-    void LateUpdate()
-    {
-        lastX = transform.position.x;
-    }
+        // Hasta donde llega la camara.
+        float limitLeft = background.limitLeft + cameraHalfWidth;
+        float limitRight = background.limitRight - cameraHalfWidth;
+        float limitTop = background.limitTop - cameraHalfHeight;
+        float limitBottom = background.limitBottom + cameraHalfHeight;
 
-    /// <summary>
-    /// Ultima direccion a la que se movio la camara. (todavia no funciona)
-    /// </summary>
-    /// <returns>1 = derecha, -1 = izquierda</returns>
-    private int Direction2D()
-    {
-        return cameraDirection;
+        // Posicion del jugador sin salirse de los limites.
+        float targetX = Mathf.Clamp(targetTransform.position.x, limitLeft, limitRight);
+        float targetY = Mathf.Clamp(targetTransform.position.y + offset.y, limitBottom, limitTop);
+
+        // Actualizar posicion.
+        transform.position = new Vector3(targetX, targetY, -10);
+
     }
 }

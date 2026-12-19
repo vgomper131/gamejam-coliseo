@@ -28,7 +28,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.45, y: 0.45, z: 0.45}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 7214553615128822251}
@@ -74,7 +74,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: 21300000, guid: 0d7c7e49c1d140846a2fcefdfa6f5514, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 453ddcb068d17c74ca80105721a3faee, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -116,6 +116,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5538498422421765259}
   - component: {fileID: 6801418053885906498}
+  - component: {fileID: 2269826191966633179}
   m_Layer: 9
   m_Name: AttackArea
   m_TagString: Damage
@@ -150,7 +151,7 @@ CircleCollider2D:
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 256
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -167,12 +168,25 @@ CircleCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_UsedByComposite: 0
   m_Offset: {x: 0, y: 0}
   serializedVersion: 2
   m_Radius: 1.01
+--- !u!114 &2269826191966633179
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4792311494772606934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8bc58c60c6e64e468be4f66fe4ac2d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  parent: {fileID: 0}
 --- !u!1 &6456225328710983053
 GameObject:
   m_ObjectHideFlags: 0
@@ -184,12 +198,12 @@ GameObject:
   - component: {fileID: 7214553615128822251}
   - component: {fileID: 8304144887858567896}
   - component: {fileID: 2404647745616676731}
-  - component: {fileID: 6714809142304207729}
   - component: {fileID: 4945826193153887111}
+  - component: {fileID: 6714809142304207729}
   - component: {fileID: 5770408350931445594}
   m_Layer: 7
   m_Name: Enemy_Esqueleto
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -209,6 +223,7 @@ Transform:
   m_Children:
   - {fileID: 3592267814612951133}
   - {fileID: 5538498422421765259}
+  - {fileID: 3173646895519440533}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!50 &8304144887858567896
@@ -253,7 +268,7 @@ BoxCollider2D:
     m_Bits: 0
   m_ExcludeLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 384
   m_LayerOverridePriority: 0
   m_ForceSendLayers:
     serializedVersion: 2
@@ -270,7 +285,7 @@ BoxCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0.28251246, y: 1.6123877}
+  m_Offset: {x: 0.27396536, y: 1.6636679}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -281,33 +296,8 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 0.90353197, y: 3.2325368}
+  m_Size: {x: 0.85225105, y: 3.3350973}
   m_EdgeRadius: 0
---- !u!114 &6714809142304207729
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6456225328710983053}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e64a8b09d9cd76b429658df4517ea7ce, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  rb2D: {fileID: 8304144887858567896}
-  attackArea: {fileID: 6801418053885906498}
-  animator: {fileID: 4130921345919804524}
-  enemyState: 0
-  script: 0100000003000000
-  scriptIndex: 0
-  count: 0
-  idleTime: 2
-  walkTime: 3
-  attackTime: 1
-  direction: -1
-  walkSpeed: 3
-  attackDamage: 10
 --- !u!82 &4945826193153887111
 AudioSource:
   m_ObjectHideFlags: 0
@@ -404,6 +394,38 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &6714809142304207729
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6456225328710983053}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e64a8b09d9cd76b429658df4517ea7ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  enemySound: {fileID: 0}
+  rb2D: {fileID: 8304144887858567896}
+  attackArea: {fileID: 6801418053885906498}
+  animator: {fileID: 4130921345919804524}
+  spriteRenderer: {fileID: 0}
+  enemyAction: 0
+  enemyState: 0
+  onPatrolScript: 010000000000000002000000
+  attackingScript: 000000000400000005000000
+  scriptIndex: 0
+  count: 0
+  stateLength: 0
+  idleTime: 2
+  walkTime: 2
+  direction: -1
+  walkSpeed: 3
+  attackDamage: 10
+  health: 30
+  detectionArea: {fileID: 0}
+  target: {fileID: 0}
 --- !u!114 &5770408350931445594
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -416,9 +438,104 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57dbc24358d89bd48a9f82a89321731f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  enemy: {fileID: 0}
   audioSource: {fileID: 0}
   steps:
   - {fileID: 0}
   - {fileID: 0}
-  enemy: {fileID: 0}
+  damageSound: {fileID: 8300000, guid: 5583e9c9a0afdf0408f9d0946666f85a, type: 3}
+  attackSound: {fileID: 8300000, guid: d60078c666174094aa907f41335622b2, type: 3}
+  pitch: 1.5
   stepDelay: 0.4
+--- !u!1 &7674861676178278502
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3173646895519440533}
+  - component: {fileID: 1709669619738858332}
+  - component: {fileID: 813173424339308193}
+  m_Layer: 0
+  m_Name: DetectionArea
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3173646895519440533
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7674861676178278502}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7214553615128822251}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!61 &1709669619738858332
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7674861676178278502}
+  m_Enabled: 1
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 256
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_UsedByComposite: 0
+  m_Offset: {x: 0, y: 2.4}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  serializedVersion: 2
+  m_Size: {x: 11, y: 3.5}
+  m_EdgeRadius: 0
+--- !u!114 &813173424339308193
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7674861676178278502}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f70c663a293ce9c46ae87dd0b51a133a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  detectPlayer: 0
+  player: {fileID: 0}

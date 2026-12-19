@@ -1,0 +1,15 @@
+﻿IDLE
+Idle1: 0,2 SEG
+2: 0,1 SEG
+3: 0,2 SEG
+(OPCIONALES, LO QUE MEJOR VEAS)
+
+
+WALK:
+General: 0,1 SEG 
+(OPCIONAL, LO QUE MEJOR VEAS)
+
+
+ATTACK:
+Attack: 1 y 4 duran 0,2 seg
+2 y 3: 0,1 o el predeterminado, lo que mejor se adapte :P
